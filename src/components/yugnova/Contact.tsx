@@ -1,0 +1,107 @@
+import { useForm } from "react-hook-form";
+import { Mail, MessageCircle, MapPin, Clock } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { SectionLabel } from "./SectionLabel";
+
+type FormData = { name: string; email: string; phone: string; service: string; message: string };
+
+export function Contact() {
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<FormData>();
+  const [sending, setSending] = useState(false);
+
+  const onSubmit = async (data: FormData) => {
+    setSending(true);
+    await new Promise((r) => setTimeout(r, 800));
+    console.log("Contact form:", data);
+    toast.success("Message sent. We'll be in touch within 24 hours.");
+    reset();
+    setSending(false);
+  };
+
+  const info = [
+    { icon: Mail, label: "Email", value: "hello@yugnova.com" },
+    { icon: MessageCircle, label: "WhatsApp", value: "+91 90000 00000" },
+    { icon: MapPin, label: "Location", value: "Bengaluru · Remote-first" },
+    { icon: Clock, label: "Response time", value: "Within 24 hours" },
+  ];
+
+  return (
+    <section id="contact" className="relative py-28 md:py-32 bg-[color:var(--surface)] overflow-hidden">
+      <div className="absolute -top-52 -right-52 h-[600px] w-[600px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(0,71,171,0.10), transparent 70%)" }} />
+      <div className="relative mx-auto max-w-[1280px] px-6 md:px-12 grid lg:grid-cols-[1fr_1.4fr] gap-12 lg:gap-20 items-start">
+        <div className="pt-5">
+          <SectionLabel>Get In Touch</SectionLabel>
+          <h2 className="font-display mt-6 text-[clamp(36px,5vw,72px)] font-extrabold leading-[1] tracking-[-0.03em]">
+            Let's build <span className="gradient-text">something</span> remarkable
+          </h2>
+          <p className="mt-8 text-[17px] leading-[1.7] text-[color:var(--text-soft)]">
+            Tell us about your project. We reply to every serious inquiry within one business day with thoughts, timelines, and next steps.
+          </p>
+
+          <div className="mt-10 space-y-4">
+            {info.map((i) => (
+              <div key={i.label} className="flex items-center gap-4 p-5 rounded-2xl bg-[color:var(--background)] border border-[color:var(--border-soft)] hover:border-[color:var(--primary)] hover:translate-x-1.5 transition-all">
+                <div className="h-11 w-11 grid place-items-center rounded-xl bg-[color:var(--surface-2)] border border-[color:var(--border-strong)] shrink-0">
+                  <i.icon className="h-5 w-5 text-[color:var(--primary)]" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] tracking-[0.1em] uppercase text-[color:var(--text-dim)]">{i.label}</div>
+                  <div className="mt-0.5 text-[15px] font-medium truncate">{i.value}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="rounded-[28px] bg-[color:var(--background)] border border-[color:var(--border-strong)] p-7 md:p-12 backdrop-blur-xl space-y-5">
+          <div className="grid sm:grid-cols-2 gap-5">
+            <Field label="Name" error={errors.name?.message}>
+              <input {...register("name", { required: "Required" })} className={inputCls} placeholder="Your full name" />
+            </Field>
+            <Field label="Email" error={errors.email?.message}>
+              <input {...register("email", { required: "Required", pattern: { value: /^\S+@\S+$/i, message: "Invalid email" } })} className={inputCls} placeholder="you@company.com" />
+            </Field>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-5">
+            <Field label="Phone">
+              <input {...register("phone")} className={inputCls} placeholder="+1 555 000 0000" />
+            </Field>
+            <Field label="Service" error={errors.service?.message}>
+              <select {...register("service", { required: "Required" })} className={inputCls}>
+                <option value="">Select a service</option>
+                <option>AI Solutions</option>
+                <option>Web Development</option>
+                <option>Mobile Apps</option>
+                <option>UI/UX Design</option>
+                <option>Cybersecurity</option>
+                <option>Cloud & DevOps</option>
+              </select>
+            </Field>
+          </div>
+          <Field label="Message" error={errors.message?.message}>
+            <textarea {...register("message", { required: "Required", minLength: { value: 10, message: "Tell us a bit more" } })} rows={5} className={inputCls} placeholder="Tell us about your project, timeline, and goals…" />
+          </Field>
+          <button disabled={sending}
+            className="w-full rounded-full gradient-bg text-white font-display text-base font-bold tracking-tight px-6 py-4 hover:-translate-y-0.5 hover:glow-primary transition-all disabled:opacity-60">
+            {sending ? "Sending…" : "Send Message →"}
+          </button>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+const inputCls =
+  "w-full rounded-xl bg-[color:var(--surface-2)] border border-[color:var(--border-soft)] px-4 py-3.5 text-[15px] outline-none focus:border-[color:var(--primary)] focus:ring-2 focus:ring-[color:var(--primary)]/15 transition-all placeholder:text-[color:var(--text-dim)]";
+
+function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="font-mono text-[10px] tracking-[0.15em] uppercase text-[color:var(--text-dim)]">{label}</span>
+      <div className="mt-2">{children}</div>
+      {error && <span className="mt-1 block text-xs text-red-400">{error}</span>}
+    </label>
+  );
+}
